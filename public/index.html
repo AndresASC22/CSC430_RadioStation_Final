@@ -8,6 +8,8 @@
   <meta name="description" content="Waveform Radio student website: listen to live radio, explore shows and hosts, and submit song requests.">
   <title>Waveform Radio | Listen Live</title>
   <link rel="stylesheet" href="/styles.css">
+  <script>try{const t=localStorage.getItem('waveform-theme');document.documentElement.setAttribute('data-theme',t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}catch{document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}</script>
+  <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
   <header class="top">
@@ -185,5 +187,6 @@
   </footer>
 
   <script src="/app.js"></script>
+  <script src="/theme.js" defer></script>
 </body>
 </html>
