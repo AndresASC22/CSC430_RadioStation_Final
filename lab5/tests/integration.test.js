@@ -5,7 +5,30 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'waveform-lab5-'));
 const port=18431;let processApi;
 async function ready(){for(let i=0;i<80;i++){try{const r=await fetch(`http://localhost:${port}/api/shows`);if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,80));}throw new Error('service failed to start');}
 before(async()=>{processApi=spawn(process.execPath,[path.join(__dirname,'../web_service/server.js')],{env:{...process.env,API_PORT:String(port),LAB5_DB:path.join(tmp,'test.sqlite')},stdio:'ignore'});await ready();});
-after(()=>{processApi.kill();fs.rmSync(tmp,{recursive:true,force:true});});
+after(async () => {
+  // Stop the REST API process.
+  if (processApi && processApi.exitCode === null) {
+    await new Promise((resolve, reject) => {
+      // Wait until the child process has fully exited
+      // and released its SQLite database files.
+      processApi.once('exit', resolve);
+      processApi.once('error', reject);
+
+      if (!processApi.kill()) {
+        reject(new Error('Unable to stop the REST API process.'));
+      }
+    });
+  }
+
+  // Now that SQLite is no longer in use,
+  // remove the temporary test database directory.
+  fs.rmSync(tmp, {
+    recursive: true,
+    force: true,
+    maxRetries: 10,
+    retryDelay: 200
+  });
+});
 test('GET /api/shows reads four show rows from SQLite',async()=>{const r=await fetch(`http://localhost:${port}/api/shows`);assert.equal(r.status,200);const j=await r.json();assert.equal(j.shows.length,4);assert.equal(j.shows[0].title,'Morning Frequency');});
 test('GET /api/content includes database-backed shows',async()=>{const r=await fetch(`http://localhost:${port}/api/content`);const j=await r.json();assert.equal(j.shows.length,4);assert.equal(j.hosts.length,3);});
 test('POST /api/requests persists a valid song request in SQLite',async()=>{const body={name:'Test Listener',email:'test@example.com',type:'song request',message:'Please play a test song'};const r=await fetch(`http://localhost:${port}/api/requests`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal(r.status,201);const j=await r.json();assert.equal(j.success,true);const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(path.join(tmp,'test.sqlite'));const row=d.prepare('SELECT * FROM song_requests WHERE id=?').get(j.id);assert.equal(row.message,body.message);d.close();});

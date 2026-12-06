@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { URL } = require('node:url');
 const { handleAuth } = require('./auth');
+const { handleSchedule, getPublicShows } = require('./schedule');
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = path.join(__dirname, 'public');
 const DATA = path.join(__dirname, 'data', 'requests.json');
@@ -28,7 +29,35 @@ function handle(req,res){
   void handleAuth(req, res, u.pathname);
   return;
  }
- if(req.method==='GET' && u.pathname==='/api/content') return json(res,200,{shows,hosts,announcements,streamUrl:process.env.RADIO_STREAM_URL||null,streamConfigured:!!process.env.RADIO_STREAM_URL});
+if (
+  u.pathname === '/api/admin/schedule' ||
+  /^\/api\/admin\/schedule\/\d+$/.test(u.pathname)
+) {
+  void handleSchedule(req, res, u.pathname);
+  return;
+}
+ if (req.method === 'GET' && u.pathname === '/api/content') {
+  void getPublicShows()
+    .then(shows => {
+      json(res, 200, {
+        shows,
+        hosts,
+        announcements,
+        streamUrl: process.env.RADIO_STREAM_URL || null,
+        streamConfigured: !!process.env.RADIO_STREAM_URL
+      });
+    })
+    .catch(error => {
+      console.error('Failed to load schedule:', error);
+      if (!res.headersSent) {
+        json(res, 500, {
+          error: 'Unable to load station schedule.'
+        });
+      }
+    });
+
+  return;
+}
  if(req.method==='POST' && u.pathname==='/api/requests'){
   let body='';req.on('data',chunk=>{body+=chunk;if(body.length>10000)req.destroy();});
   return req.on('end',()=>{let data;try{data=JSON.parse(body);}catch{return json(res,400,{error:'Invalid JSON'});}
