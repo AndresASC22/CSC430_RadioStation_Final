@@ -1,0 +1,19 @@
+# Node.js dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Local request data
+data/
+
+# SQLite databases and temporary files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
