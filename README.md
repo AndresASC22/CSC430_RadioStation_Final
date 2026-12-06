@@ -1,5 +1,5 @@
 
-# CSC430 Midterm Project — Waveform Radio
+# CSC430 Final Project — Waveform Radio
 ## Team Knicks in 5
 
 **Course:** CSC430 — Software Project Management  
