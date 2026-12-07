@@ -32,23 +32,9 @@ async function load() {
 
     const data = await response.json();
 
-    // Display radio show schedules.
-    const scheduleList = el('scheduleList');
-    scheduleList.replaceChildren();
-
-    data.shows.forEach(show => {
-      addCard(
-        scheduleList,
-        [
-          text('div', show.start + ' – ' + show.end, 'time'),
-          text('p', show.day, 'day'),
-          text('h3', show.title),
-          text('p', 'With ' + show.host),
-          text('p', show.genre, 'genre')
-        ],
-        'show'
-      );
-    });
+    // Calendar reads the same MySQL-backed API schedule as before.
+    window.WaveformScheduleShows = data.shows;
+    window.dispatchEvent(new CustomEvent('waveform:schedule-loaded', {detail: data.shows}));
 
     // Display radio host biographies.
     const hostList = el('hostList');
@@ -98,8 +84,9 @@ async function load() {
 
   } catch (error) {
     console.error('Content loading error:', error);
+    window.dispatchEvent(new Event('waveform:schedule-error'));
 
-    ['scheduleList', 'hostList', 'newsList'].forEach(id => {
+    ['hostList', 'newsList'].forEach(id => {
       const container = el(id);
 
       if (container && !container.hasChildNodes()) {
