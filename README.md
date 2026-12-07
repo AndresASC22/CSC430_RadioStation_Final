@@ -1,346 +1,209 @@
+# Waveform Radio — CSC430 Final Project
 
-# CSC430 Final Project — Waveform Radio
-## Team Knicks in 5
+**Team Knicks in 5** · CSC430 — Software Project Management
 
-**Course:** CSC430 — Software Project Management  
-**Project:** Radio Station Website  
-**Release:** Release 1 — Minimum Viable Product (MVP)  
-**Presentation Date:** November 9, 2026
+Waveform Radio is a responsive educational radio-station website built with vanilla HTML, CSS, JavaScript, and a Node.js HTTP server. The final-project application uses **MySQL** for listener accounts, sessions, broadcast schedules, and host profiles. A separate **SQLite-based Lab 5 REST demonstration** is provided under [`lab5/`](lab5/README.md).
 
-## 1. Project Overview
+> **Educational demo:** Waveform Radio, its schedules, hosts, and announcements are illustrative. The selectable live streams are third-party broadcasts provided through iHeartRadio; they are not broadcasts operated by Waveform Radio and do not correspond to its sample schedule.
 
-Waveform Radio is a responsive radio station website developed as an
-educational software engineering project for CSC430.
+## Team
 
-The application provides visitors with access to an embedded live
-radio player, radio show schedules, host biographies, station
-announcements, and a contact/song-request form.
+- **Franklin Shehu** — Product management, project coordination, UML diagrams, requirements and release planning
+- **Louis Varveris** — Requirements documentation and version-control coordination
+- **Andres Romero** — Frontend interface, GUI design, and responsive layout
+- **Alexandru Voicu** — Backend development and application architecture
+- **Mohammed Zabadneh** — Functional/nonfunctional requirements, testing, and quality assurance
 
-The project follows an incremental software development approach.
-Release 1 focuses on the essential listener-facing functionality,
-while administrative tools and additional features are planned for
-future releases.
+## Features
 
-Waveform Radio is a fictional station. Its schedules, hosts, and
-announcements are illustrative. The live audio player embeds the
-real 106.7 Lite FM station through iHeartRadio.
+### Listener-facing website
 
-## 2. Team Members and Responsibilities
+- **Radio station switcher:** Choose between 106.7 Lite FM and Z100 through iHeartRadio embeds. The selection is remembered in the browser. Playback is managed by the third-party player and may need to be started after switching.
+- **Weekly broadcast calendar:** A responsive calendar displays recurring broadcast slots from the MySQL schedule. Visitors can change the displayed week and focus on a particular day. The calendar is *not* a historical or dated-event booking system.
+- **Host profiles:** The “Our Hosts” section loads host names, roles, biographies, and optional images from MySQL. One host can be assigned to multiple shows.
+- **Light/dark mode:** Shared theme styling across the homepage, account page, and admin dashboard; browser preference is retained locally.
+- **Announcements:** Read sample station announcements.
+- **Contact and song requests:** Submit a validated form; the main application saves submissions in a local `data/requests.json` file (not in MySQL). These requests are not transmitted to iHeartRadio.
 
-- Franklin Shehu — Product Manager, project coordination, UML diagrams,
-  MVP requirements and release planning.
-- Louis Varveris — Requirements documentation and version-control
-  coordination.
-- Andres Romero — Frontend interface, GUI design and responsive layout.
-- Alexandru Voicu — Backend development and application architecture.
-- Mohammed Zabadneh — Functional and nonfunctional requirements,
-  testing and quality assurance.
+### Accounts and administration
 
-## 3. System Requirements
+- **Listener accounts:** Registration, sign-in, sign-out, and session-based login using MySQL.
+- **Role-based administration:** Only authorized administrators can access the management APIs and dashboard.
+- **Manage Schedule:** Add, edit, and delete shows and weekly broadcast slots; overlapping slots are rejected.
+- **Manage Hosts:** Add/edit host profiles (name, role, bio, optional HTTPS image URL) and delete profiles not assigned to shows. When saving a show with a new host name, the backend can create the corresponding host profile.
+- **Registered Accounts:** View a limited list of user records without exposing password hashes or session tokens.
 
-- Node.js 18 or later
-- A modern web browser (Chrome, Edge, Firefox or Safari)
-- Internet access for the embedded iHeartRadio broadcast
+**Current limitation:** The public calendar represents Waveform Radio's fictional schedule. Selecting an iHeartRadio station does not filter or change that schedule. Announcement editing is not implemented in the main dashboard.
 
-No external npm packages are required.
+## Technology and requirements
 
-The application can run locally without an internet connection,
-but live radio playback requires access to iHeartRadio.
+- **Node.js 22 or later** (Node.js 24 recommended; the separate Lab 5 service needs Node.js 22.13+ for `node:sqlite`)
+- **MySQL 8.0.16+** running locally, with permissions to create the application tables during setup
+- npm (included with Node.js)
+- A modern desktop or mobile web browser
+- Internet access for third-party radio playback
 
-## 4. How to Run the Application
+Key npm dependencies include `mysql2`, `argon2`, and `dotenv`. The main website uses Node's built-in HTTP server rather than Express.
 
-1. Extract the submitted project ZIP.
-2. Open the project folder in VS Code.
-3. Open a terminal in the folder containing server.js.
-4. Run:
+## Quick start (Windows)
 
-```bash
-node server.js
+Run the commands in the repository root, for example:
+
+```cmd
+cd C:\Users\amrom\CodeFolder\CSC430_RadioStation_Final
+node -v
+npm ci
+copy .env.example .env
 ```
 
-5. Open the following address in a browser:
+Configure `.env` with your local database credentials. **Never commit `.env`.** The template contains:
 
-http://localhost:3000
-
-The local server uses port 3000 by default.
-
-## 5. Release 1 — MVP Features
-
-### Feature 1: Live Radio Integration (SR-01)
-
-The website integrates the 106.7 Lite FM live radio player using
-an embedded iHeartRadio iframe.
-
-The player provides its own playback controls, allowing listeners
-to start and stop the third-party broadcast.
-
-The embedded player is displayed on the homepage.
-
-No RADIO_STREAM_URL environment variable is required for this
-integration.
-
-Live audio playback depends on the external provider, browser
-compatibility and internet connectivity.
-
-### Feature 2: Radio Show Schedule (SR-02)
-
-The website displays four sample radio programs:
-
-- Morning Frequency
-- Midday Mix
-- Evening Sessions
-- Weekend Spotlight
-
-Each schedule entry includes the show title, broadcasting day,
-start and end times, host and program category.
-
-### Feature 3: Host Biographies (SR-03)
-
-The website displays host information for:
-
-- Jordan Lee
-- Taylor Morgan
-- Casey Rivera
-
-Each profile includes the host's name, role and biography.
-
-### Feature 4: Station Announcements (SR-05, Visitor View)
-
-Visitors can view station announcements.
-
-Release 1 includes announcements about the website launch
-and Weekend Spotlight programming.
-
-Administrative announcement editing is planned for Release 2.
-
-### Feature 5: Contact and Song Requests (SR-07)
-
-Visitors can submit a contact message or song request.
-
-The form collects:
-
-- Name
-- Email address
-- Message type
-- Message or song request
-
-The backend validates submissions and stores accepted requests
-in data/requests.json.
-
-After successful submission, the website displays:
-
-"Message received and saved. Thank you!"
-
-Requests are stored for this student prototype and are not
-forwarded to the external iHeartRadio station.
-
-## 6. Responsive Design (SR-06)
-
-The website uses responsive CSS layouts to adapt to different
-screen sizes.
-
-The interface includes:
-
-- Responsive navigation
-- Flexible homepage layout
-- Responsive schedule and host cards
-- Mobile-friendly contact form
-- Embedded radio player with responsive width
-
-The website can be inspected at mobile screen sizes using
-Chrome Developer Tools.
-
-## 7. Software Architecture
-
-The application follows a simplified three-tier architecture.
-
-### Presentation Tier
-
-Files located in public/:
-
-- index.html
-- styles.css
-- app.js
-
-These files provide the user interface, styling and frontend
-interaction.
-
-### Application Tier
-
-server.js implements the Node.js HTTP server.
-
-It handles API requests, validates form submissions, returns
-station information and serves frontend files.
-
-### Data Tier
-
-data/requests.json stores submitted contact messages and
-song requests.
-
-Illustrative schedule, host and announcement data is currently
-defined in server.js.
-
-JSON file storage was selected for the educational MVP.
-A relational database such as MySQL is a possible future
-enhancement.
-
-## 8. API Endpoints
-
-### GET /api/content
-
-Returns:
-
-- Radio show schedules
-- Host biographies
-- Station announcements
-- Legacy optional stream configuration fields
-
-### POST /api/requests
-
-Accepts validated contact messages and song requests.
-
-Valid submissions are stored locally.
-
-### Static Website
-
-GET / serves the homepage.
-
-The server also serves the website's JavaScript, CSS and other
-static assets.
-
-## 9. Testing
-
-The project includes automated backend tests in:
-
-tests/api.test.js
-
-Run the tests using:
-
-```bash
-node --test tests/api.test.js
+```ini
+PORT=3000
+NODE_ENV=development
+APP_ORIGIN=http://localhost:3000
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=radio_station_db
+DB_USER=radio_app
+DB_PASSWORD=REPLACE_WITH_YOUR_LOCAL_DB_PASSWORD
 ```
 
-### Automated Test Results
+**Database setup is required before running the full website.** Follow [`README-MYSQL-SETUP.md`](README-MYSQL-SETUP.md) to create the tables, backfill hosts, and grant the application account access. MySQL needs to be running as a service; the MySQL command-line client does not need to remain open.
 
-Five automated tests passed successfully.
+The main application stores contact requests in a local directory that may not exist in a fresh clone. Create it before submitting requests:
 
-1. Homepage loads — PASS
-2. Content includes schedule, hosts and announcements — PASS
-3. Invalid request is rejected — PASS
-4. Valid song request is stored — PASS
-5. Unknown path returns HTTP 404 — PASS
+```cmd
+if not exist data mkdir data
+```
 
-**Total: 5 passed, 0 failed.**
+Start the main application:
 
-### Manual Interface Verification
-
-The website was inspected in a desktop browser.
-
-The following interface components were displayed:
-
-- Homepage with embedded iHeartRadio player
-- Four radio show schedule cards
-- Three host biography cards
-- Two station announcements
-- Contact and song-request form
-- Successful message-submission confirmation
-
-The embedded player was visually confirmed to load.
-Actual live audio playback should be tested on the
-presentation network.
-
-Automated backend tests do not verify third-party audio playback.
-
-## 10. Future Releases
-
-### Release 2 — Administrative Features
-
-Planned enhancements:
-
-- Staff authentication
-- Administrative dashboard
-- Schedule creation, editing and deletion
-- Announcement creation, editing and deletion
-- Improved persistent data storage
-
-### Release 3 — Additional Features
-
-Planned enhancements:
-
-- Optional listener accounts
-- Personalized listener features
-- Additional station interactions
-- Enhanced accessibility and security
-- Production deployment and compliance review
-
-## 11. Project Limitations
-
-Waveform Radio is an educational prototype.
-
-The project does not operate its own broadcasting server.
-
-The live broadcast is supplied by iHeartRadio and is separate
-from the fictional Waveform Radio schedule and hosts.
-
-The embedded player may require internet access and may be
-subject to external service availability.
-
-The application uses local JSON storage rather than a
-production database.
-
-Staff administration and listener accounts are outside
-the scope of Release 1.
-
-No formal broadcasting compliance audit has been conducted.
-
-## 12. Project Structure
-
-CSC430_RadioStation_Midterm/
-  server.js
-  README.md
-  public/
-    index.html
-    styles.css
-    app.js
-  data/
-    requests.json
-  tests/
-    api.test.js
-  evidence/
-    test_results.txt
-
-## 13. Presentation Instructions
-
-The project is demonstrated locally using:
-
-```bash
-node server.js
+```cmd
+npm start
 ```
 
 Open:
 
-http://localhost:3000
+- **Homepage:** http://localhost:3000/
+- **Listener login / registration:** http://localhost:3000/account.html
+- **Admin dashboard:** http://localhost:3000/admin.html (requires an admin account)
 
-Demonstrate the following:
+Keep the Node.js terminal running while using the site. The main application uses port **3000** by default; the database connection defaults to MySQL port **3306**.
 
-1. Homepage and embedded live-radio player
-2. Radio show schedule
-3. Host biographies
-4. Station announcements
-5. Contact and song-request submission
-6. Automated test execution
+## Database model
 
-The application is designed to run on the presenting laptop.
-An internet connection is required for external live radio audio.
+| Table | Purpose |
+| --- | --- |
+| `users` | Listener and administrator accounts |
+| `sessions` | Active authenticated sessions |
+| `radio_shows` | Show titles, genre, and host associations |
+| `broadcast_slots` | Weekly day/start/end slots linked to shows |
+| `hosts` | Independent public host profiles and optional images |
 
-## 14. Conclusion
+The `hosts` migration adds `radio_shows.host_id` while retaining the older `radio_shows.host` text field for backward compatibility. The source SQL files are:
 
-Waveform Radio Release 1 provides the core listener-facing
-functionality selected for the CSC430 midterm MVP.
+1. `database/01_accounts.sql`
+2. `database/02_schedule.sql`
+3. `database/03_hosts.sql`
 
-The project demonstrates frontend development, backend API
-integration, local data persistence, third-party live-radio
-integration, responsive interface design and automated testing.
+Use the detailed setup instructions linked above; do not assume a Git clone contains existing database records. The optional `scripts/seed-schedule.js` can populate the demonstration schedule on a fresh database; review it before running to avoid unwanted duplicate demo content.
 
-The MVP establishes a foundation for additional administrative
-and listener features in future releases.
+## Important API routes
+
+| Method | Route | Purpose | Access |
+| --- | --- | --- | --- |
+| GET | `/api/content` | Public shows, host profiles, announcements | Public |
+| POST | `/api/requests` | Validate/store contact and song requests | Public |
+| POST | `/api/auth/register` | Create listener account | Public |
+| POST | `/api/auth/login` | Log in | Public |
+| POST | `/api/auth/logout` | Log out | Session-aware |
+| GET | `/api/auth/me` | Check current login | Authenticated |
+| GET | `/api/admin/users` | List recent registered accounts | Admin |
+| GET, POST | `/api/admin/schedule` | List/create shows and slots | Admin |
+| PUT, DELETE | `/api/admin/schedule/:id` | Update/delete a show | Admin |
+| GET, POST | `/api/admin/hosts` | List/create host profiles | Admin |
+| PUT, DELETE | `/api/admin/hosts/:id` | Update/delete host profiles | Admin |
+
+The server validates authorization and same-origin requests for protected mutations. The admin interface is a frontend for these APIs, not a substitute for server-side permissions.
+
+## Testing
+
+With MySQL running and configured, run from the **repository root**:
+
+```cmd
+npm test
+node --test tests/schedule.test.js
+node --test tests/hosts.test.js
+```
+
+These test suites cover the main HTTP endpoints and validation of schedules and host profiles. The main API tests create a sample request record in the local JSON request store and connect to MySQL. The host/schedule validation tests alone do not prove that MySQL migrations succeeded.
+
+For the standalone **Lab 5 SQLite integration tests**, run:
+
+```cmd
+node --test lab5/tests/integration.test.js
+```
+
+The Lab 5 tests use an isolated temporary SQLite database and do not require the main website to be running.
+
+To exercise the separate authentication smoke-test script, first start the main website with `npm start` in **another terminal**:
+
+```cmd
+node scripts/smoke-auth.js
+```
+
+The smoke test creates a test listener account and does **not** remove it automatically.
+
+### Recommended manual verification
+
+- Switch between both live radio stations; note that playback depends on iHeartRadio and the browser.
+- Change weeks and days in the schedule calendar, and check mobile layout.
+- Toggle light/dark mode on the homepage, account page, and dashboard.
+- Register and sign in as a listener; verify non-admin users cannot access admin features.
+- Sign in as an admin, create/edit/delete a show, and confirm the public calendar reflects it after refresh.
+- Add/edit a host biography and confirm the homepage card updates; confirm linked hosts cannot be deleted without reassignment.
+- Submit a valid and an invalid contact request.
+
+## Repository layout
+
+```text
+CSC430_RadioStation_Final/
+├── server.js                    # Node.js HTTP server and public API
+├── auth.js                      # Account and session endpoints
+├── schedule.js                  # MySQL schedule services/admin routes
+├── hosts.js                     # MySQL host profiles/admin routes
+├── db.js                        # MySQL connection pool
+├── .env.example                 # Safe environment template
+├── database/
+│   ├── 01_accounts.sql
+│   ├── 02_schedule.sql
+│   └── 03_hosts.sql
+├── public/
+│   ├── index.html, app.js, styles.css
+│   ├── station-player.js, station-player.css
+│   ├── schedule-calendar.js, schedule-calendar.css
+│   ├── theme.js, theme.css
+│   ├── account.html, account.js, auth.css
+│   ├── admin.html, admin.js, admin-tabs.js, admin-tabs.css
+│   ├── schedule-admin.js, schedule-admin.css
+│   └── hosts-admin.js, hosts-admin.css
+├── scripts/                    # Setup helpers, admin creation, seed, smoke test
+├── tests/                      # Main API/schedule/host tests
+├── lab5/                       # Separate SQLite web-service demonstration
+├── README-MYSQL-SETUP.md
+└── README.md
+```
+
+## Security and limitations
+
+This is a **classroom prototype**, not a production-ready broadcaster or identity provider. Accounts use Argon2id password hashing and stored sessions, but public deployment would require additional controls, operational monitoring, secure hosting, privacy/data-retention procedures, and testing. Keep the database on a private network and do not put `.env`, real user records, or SQLite database files in Git.
+
+The selected third-party live player is unrelated to the fictitious MySQL schedule. The main request form persists to local JSON; the independent Lab 5 demonstration uses SQLite for requests instead. Do not run the main app and Lab 5 web application on port 3000 simultaneously.
+
+## Additional documentation
+
+- [MySQL setup and account administration](README-MYSQL-SETUP.md)
+- [Lab 5: standalone SQLite REST web service](lab5/README.md)
+
+The original MVP was developed for the CSC430 midterm; the final project extends it with database-backed administration and a more interactive frontend.
