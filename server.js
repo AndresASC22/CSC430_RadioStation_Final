@@ -4,6 +4,7 @@ const path = require('node:path');
 const { URL } = require('node:url');
 const { handleAuth } = require('./auth');
 const { handleSchedule, getPublicShows } = require('./schedule');
+const { buildHosts } = require('./hosts');
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = path.join(__dirname, 'public');
 const DATA = path.join(__dirname, 'data', 'requests.json');
@@ -12,11 +13,6 @@ const shows = [
  {id:2,title:'Midday Mix',day:'Monday–Friday',start:'12:00',end:'14:00',host:'Taylor Morgan',genre:'Pop & requests'},
  {id:3,title:'Evening Sessions',day:'Monday–Friday',start:'18:00',end:'20:00',host:'Casey Rivera',genre:'Indie & interviews'},
  {id:4,title:'Weekend Spotlight',day:'Saturday',start:'11:00',end:'13:00',host:'Jordan Lee',genre:'Community'}
-];
-const hosts = [
- {name:'Jordan Lee',role:'Morning & weekend host',bio:'Brings local stories and a lively mix of music to the station.'},
- {name:'Taylor Morgan',role:'Midday host',bio:'Curates upbeat playlists and takes listener requests.'},
- {name:'Casey Rivera',role:'Evening host',bio:'Features independent artists and interviews.'}
 ];
 const announcements = [
  {title:'Welcome to our new website',date:'2026-11-07',body:'Browse shows, meet the hosts, and send us your song requests.'},
@@ -41,7 +37,7 @@ if (
     .then(shows => {
       json(res, 200, {
         shows,
-        hosts,
+        hosts: buildHosts(shows),
         announcements,
         streamUrl: process.env.RADIO_STREAM_URL || null,
         streamConfigured: !!process.env.RADIO_STREAM_URL

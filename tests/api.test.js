@@ -70,8 +70,24 @@ test('content has schedule, hosts, announcements', async () => {
     assert.equal(typeof show.end, 'string');
   }
 
-  assert.equal(data.hosts.length, 3);
+  assert.ok(Array.isArray(data.hosts));
+
+  for (const host of data.hosts) {
+    assert.equal(typeof host.name, 'string');
+    assert.equal(typeof host.role, 'string');
+    assert.equal(typeof host.bio, 'string');
+  }
   assert.equal(data.announcements.length, 2);
+  // Make sure each host only appears once.
+  const hostNames = data.hosts.map(host =>
+    host.name.trim().toLowerCase()
+  );
+
+  assert.equal(
+    new Set(hostNames).size,
+    hostNames.length,
+    'Duplicate host cards detected'
+  );
 });
 
 // Test 3: Invalid song requests are rejected.
