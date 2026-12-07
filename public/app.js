@@ -22,6 +22,22 @@ function addCard(container, parts, className) {
   container.append(card);
 }
 
+function hostAvatar(host, initials) {
+  const avatar = text('div', '', 'avatar');
+  if (typeof host.imageUrl === 'string' && host.imageUrl.startsWith('https://')) {
+    const img = document.createElement('img');
+    img.src = host.imageUrl;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => { avatar.textContent = initials; });
+    avatar.append(img);
+  } else {
+    avatar.textContent = initials;
+  }
+  return avatar;
+}
+
 async function load() {
   try {
     const response = await fetch('/api/content');
@@ -32,23 +48,9 @@ async function load() {
 
     const data = await response.json();
 
-    // Display radio show schedules.
-    const scheduleList = el('scheduleList');
-    scheduleList.replaceChildren();
-
-    data.shows.forEach(show => {
-      addCard(
-        scheduleList,
-        [
-          text('div', show.start + ' – ' + show.end, 'time'),
-          text('p', show.day, 'day'),
-          text('h3', show.title),
-          text('p', 'With ' + show.host),
-          text('p', show.genre, 'genre')
-        ],
-        'show'
-      );
-    });
+    // Calendar reads the same MySQL-backed API schedule as before.
+    window.WaveformScheduleShows = data.shows;
+    window.dispatchEvent(new CustomEvent('waveform:schedule-loaded', {detail: data.shows}));
 
     // Display radio host biographies.
     const hostList = el('hostList');
@@ -63,7 +65,7 @@ async function load() {
       addCard(
         hostList,
         [
-          text('div', initials, 'avatar'),
+          hostAvatar(host, initials),
           text('h3', host.name),
           text('p', host.role, 'role'),
           text('p', host.bio)
@@ -98,8 +100,9 @@ async function load() {
 
   } catch (error) {
     console.error('Content loading error:', error);
+    window.dispatchEvent(new Event('waveform:schedule-error'));
 
-    ['scheduleList', 'hostList', 'newsList'].forEach(id => {
+    ['hostList', 'newsList'].forEach(id => {
       const container = el(id);
 
       if (container && !container.hasChildNodes()) {

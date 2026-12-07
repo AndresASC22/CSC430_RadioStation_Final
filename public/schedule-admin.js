@@ -8,6 +8,7 @@
   const editor = document.getElementById('scheduleEditor');
   const slots = document.getElementById('scheduleSlots');
   const saveButton = document.getElementById('saveSchedule');
+  // Hosts are also managed in the Manage Hosts tab. Entering a new name here creates a profile.
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   let selectedId = null;
   let currentShows = [];

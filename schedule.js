@@ -134,6 +134,14 @@ async function ensureNoConflict(connection, slots, excludedShowId = null) {
     if (conflicting) throw new HttpError(409, `A different show already occupies that time on ${DAY_NAMES[slot.dayOfWeek]}.`);
   }
 }
+// Keep the legacy text host and the new normalized host reference in sync.
+async function resolveHostId(connection, hostName) {
+  const normalized = hostName.trim().replace(/\s+/g, ' ');
+  await connection.execute('INSERT INTO hosts (name,role,bio) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE host_id = host_id', [normalized, 'Waveform Radio host', '']);
+  const [[row]] = await connection.execute('SELECT host_id AS id FROM hosts WHERE name = ? LIMIT 1', [normalized]);
+  return row.id;
+}
+
 async function saveSlots(connection, showId, slots) {
   for (const slot of slots) {
     await connection.execute('INSERT INTO broadcast_slots (show_id, day_of_week, start_time, end_time) VALUES (?, ?, ?, ?)',
@@ -165,12 +173,13 @@ async function handleSchedule(req, res, pathname) {
     const input = validateShow(await readJson(req));
     const resultId = await withLockedSchedule(async connection => {
       await ensureNoConflict(connection, input.slots, showId);
+      const hostId = await resolveHostId(connection, input.host);
       if (req.method === 'POST') {
-        const [result] = await connection.execute('INSERT INTO radio_shows (title, host, genre) VALUES (?, ?, ?)', [input.title, input.host, input.genre]);
+        const [result] = await connection.execute('INSERT INTO radio_shows (title, host, genre, host_id) VALUES (?, ?, ?, ?)', [input.title, input.host, input.genre, hostId]);
         await saveSlots(connection, result.insertId, input.slots);
         return result.insertId;
       }
-      const [result] = await connection.execute('UPDATE radio_shows SET title=?, host=?, genre=? WHERE show_id=?', [input.title, input.host, input.genre, showId]);
+      const [result] = await connection.execute('UPDATE radio_shows SET title=?, host=?, genre=?, host_id=? WHERE show_id=?', [input.title, input.host, input.genre, hostId, showId]);
       if (!result.affectedRows) throw new HttpError(404, 'Show not found.');
       await connection.execute('DELETE FROM broadcast_slots WHERE show_id=?', [showId]);
       await saveSlots(connection, showId, input.slots);

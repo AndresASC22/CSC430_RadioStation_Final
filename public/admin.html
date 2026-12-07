@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/admin-tabs.css">
   <script>try{const t=localStorage.getItem('waveform-theme');document.documentElement.setAttribute('data-theme',t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}catch{document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}</script>
   <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/hosts-admin.css">
 </head>
 <body>
   <header class="top">
@@ -35,6 +36,7 @@
       <div id="adminTabs" class="admin-tabs" role="tablist" aria-label="Admin dashboard sections">
         <button id="accountsTabButton" class="admin-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="accountsTab" tabindex="0">Registered Accounts</button>
         <button id="scheduleTabButton" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="scheduleTab" tabindex="-1">Manage Schedule</button>
+        <button id="hostsTabButton" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="hostsTab" tabindex="-1">Manage Hosts</button>
       </div>
 
       <div id="accountsTab" class="admin-tab-panel" role="tabpanel" aria-labelledby="accountsTabButton">
@@ -79,7 +81,27 @@
       </div>
     </section>
       </div>
-    </section>
+          <div id="hostsTab" class="admin-tab-panel" role="tabpanel" aria-labelledby="hostsTabButton" hidden>
+        <section class="hosts-management" id="hostsManagement">
+          <div class="admin-heading">
+            <div><h2>Manage hosts</h2><p class="auth-muted">Edit public profiles and create new hosts independently of shows.</p></div>
+            <div><button id="refreshHosts" type="button" class="auth-outline">Refresh</button><button id="addHost" type="button" class="auth-primary">Add host</button></div>
+          </div>
+          <p id="hostsStatus" class="auth-message" role="status" aria-live="polite"></p>
+          <div id="hostsList" class="hosts-list"></div>
+          <div id="hostsEditor" class="hosts-editor" hidden>
+            <h3 id="hostsEditorTitle">Add host</h3>
+            <form id="hostForm">
+              <label for="hostName">Name</label><input id="hostName" name="name" required minlength="2" maxlength="120">
+              <label for="hostRole">Role</label><input id="hostRole" name="role" maxlength="120" placeholder="Waveform Radio host">
+              <label for="hostBio">Biography</label><textarea id="hostBio" name="bio" maxlength="2000" rows="4"></textarea>
+              <label for="hostImageUrl">HTTPS image URL (optional)</label><input id="hostImageUrl" name="imageUrl" type="url" maxlength="2048" placeholder="https://example.com/host.jpg">
+              <div class="hosts-editor-actions"><button id="saveHost" type="submit" class="auth-primary">Save host</button><button id="cancelHost" type="button" class="auth-outline">Cancel</button></div>
+            </form>
+          </div>
+        </section>
+      </div>
+</section>
 
     <p id="accessDenied" class="auth-message" hidden>
       You must be signed in as an administrator to view account data.
@@ -94,6 +116,7 @@
   <script src="/admin.js" defer></script>
   <script src="/schedule-admin.js" defer></script>
   <script src="/admin-tabs.js" defer></script>
+  <script src="/hosts-admin.js" defer></script>
   <script src="/theme.js" defer></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
   <script>try{const t=localStorage.getItem('waveform-theme');document.documentElement.setAttribute('data-theme',t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}catch{document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}</script>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/station-player.css">
+  <link rel="stylesheet" href="/schedule-calendar.css">
 </head>
 <body>
   <header class="top">
@@ -94,7 +95,23 @@
         </p>
       </div>
 
-      <div id="scheduleList" class="showgrid"></div>
+            <div id="scheduleCalendar" class="schedule-calendar" aria-label="Weekly broadcast calendar">
+        <div class="calendar-toolbar">
+          <div id="calendarPeriod" class="calendar-period" aria-live="polite"></div>
+          <div class="calendar-toolbar-right">
+            <button id="calendarPrev" type="button" class="calendar-button" aria-label="Previous week">← Previous</button>
+            <button id="calendarToday" type="button" class="calendar-button">This week</button>
+            <button id="calendarNext" type="button" class="calendar-button" aria-label="Next week">Next →</button>
+          </div>
+        </div>
+        <div id="calendarDayPicker" class="calendar-day-picker" role="group" aria-label="Choose day"></div>
+        <div class="calendar-subtitle">
+          <span id="calendarStatus" role="status" aria-live="polite">Loading schedule…</span>
+          <span id="calendarCount"></span>
+        </div>
+        <button id="calendarMode" type="button" class="calendar-button" aria-pressed="false">Focus on one day</button>
+        <div id="calendarGrid" class="calendar-grid" aria-label="Broadcasts by weekday"></div>
+      </div>
     </section>
 
     <section class="section tinted" id="hosts">
@@ -190,5 +207,6 @@
   <script src="/app.js"></script>
   <script src="/theme.js" defer></script>
   <script src="/station-player.js" defer></script>
+  <script src="/schedule-calendar.js" defer></script>
 </body>
 </html>
