@@ -4,7 +4,7 @@ const path = require('node:path');
 const { URL } = require('node:url');
 const { handleAuth } = require('./auth');
 const { handleSchedule, getPublicShows } = require('./schedule');
-const { buildHosts } = require('./hosts');
+const { getHosts, handleHosts } = require('./hosts');
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = path.join(__dirname, 'public');
 const DATA = path.join(__dirname, 'data', 'requests.json');
@@ -32,12 +32,16 @@ if (
   void handleSchedule(req, res, u.pathname);
   return;
 }
+ if (u.pathname === '/api/admin/hosts' || /^\/api\/admin\/hosts\/\d+$/.test(u.pathname)) {
+  void handleHosts(req, res, u.pathname);
+  return;
+ }
  if (req.method === 'GET' && u.pathname === '/api/content') {
-  void getPublicShows()
-    .then(shows => {
+  void Promise.all([getPublicShows(), getHosts()])
+    .then(([shows, hosts]) => {
       json(res, 200, {
         shows,
-        hosts: buildHosts(shows),
+        hosts,
         announcements,
         streamUrl: process.env.RADIO_STREAM_URL || null,
         streamConfigured: !!process.env.RADIO_STREAM_URL

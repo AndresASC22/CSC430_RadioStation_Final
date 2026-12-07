@@ -22,6 +22,22 @@ function addCard(container, parts, className) {
   container.append(card);
 }
 
+function hostAvatar(host, initials) {
+  const avatar = text('div', '', 'avatar');
+  if (typeof host.imageUrl === 'string' && host.imageUrl.startsWith('https://')) {
+    const img = document.createElement('img');
+    img.src = host.imageUrl;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => { avatar.textContent = initials; });
+    avatar.append(img);
+  } else {
+    avatar.textContent = initials;
+  }
+  return avatar;
+}
+
 async function load() {
   try {
     const response = await fetch('/api/content');
@@ -49,7 +65,7 @@ async function load() {
       addCard(
         hostList,
         [
-          text('div', initials, 'avatar'),
+          hostAvatar(host, initials),
           text('h3', host.name),
           text('p', host.role, 'role'),
           text('p', host.bio)

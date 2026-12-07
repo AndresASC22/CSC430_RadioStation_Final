@@ -1,7 +1,7 @@
 'use strict';
 (() => {
-  const buttons = [document.getElementById('accountsTabButton'),document.getElementById('scheduleTabButton')];
-  const panels = [document.getElementById('accountsTab'),document.getElementById('scheduleTab')];
+  const buttons = [document.getElementById('accountsTabButton'),document.getElementById('scheduleTabButton'),document.getElementById('hostsTabButton')];
+  const panels = [document.getElementById('accountsTab'),document.getElementById('scheduleTab'),document.getElementById('hostsTab')];
   if ([...buttons,...panels].some(element => !element)) return;
 
   function showTab(index, focus = false) {
