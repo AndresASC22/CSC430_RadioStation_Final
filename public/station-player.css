@@ -1,0 +1,39 @@
+/* Self-contained station selector; works with the existing theme.css or styles.css. */
+.station-switcher {
+  max-width: 520px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid var(--border, #3b4050);
+  border-radius: 18px;
+  background: var(--surface, #1d2130);
+  color: var(--text, inherit);
+}
+.station-switcher-heading { display: flex; gap: 14px; align-items: center; }
+.station-switcher-icon {
+  display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px;
+  border-radius: 13px; background: var(--accent, #c6f46c);
+  color: var(--accent-text, #15221c); font-size: 24px;
+}
+.station-switcher-info { min-width: 0; }
+.station-switcher-info strong { display: block; font-size: 17px; }
+.station-switcher-info p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted, #b4b7c4); }
+.station-switcher-field { margin: 18px 0 0; }
+.station-switcher-field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.station-switcher-field select {
+  display: block; width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--border-strong, #52596d); border-radius: 10px;
+  color: var(--text, #f6f5f2); background: var(--input-bg, #252b3b);
+}
+.station-switcher .radio-embed { max-width: none; margin-top: 15px; }
+.station-switcher .streamnote { margin-bottom: 0; }
+.station-switcher .station-link { display: inline-block; font-size: 12px; margin-top: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.station-switcher .station-status { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted, #b4b7c4); }
+html[data-theme='light'] .station-switcher {
+  --surface: #fff; --text: #17232b; --muted: #53636e; --border: #dce4e8;
+  --border-strong: #b6c7cf; --input-bg: #f8fafb; --accent: #156e65; --accent-text: #fff;
+}
+html[data-theme='dark'] .station-switcher {
+  --surface: #1a2029; --text: #f3f6f8; --muted: #b1bec7; --border: #35414e;
+  --border-strong: #566373; --input-bg: #11151c; --accent: #8be0c5; --accent-text: #11231f;
+}
+@media (max-width: 550px) { .station-switcher { padding: 14px; } }

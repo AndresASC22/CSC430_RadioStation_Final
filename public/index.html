@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/styles.css">
   <script>try{const t=localStorage.getItem('waveform-theme');document.documentElement.setAttribute('data-theme',t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}catch{document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}</script>
   <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/station-player.css">
 </head>
 <body>
   <header class="top">
@@ -44,33 +45,33 @@
           worth sharing. Tune in and stay connected.
         </p>
 
-        <div class="player">
-          <div class="disc" aria-hidden="true">♫</div>
-
-          <div class="playinfo">
-            <strong>Listen Live — 106.7 Lite FM</strong>
-            <span id="streamStatus">Live radio player powered by iHeartRadio</span>
+                <!-- Radio station selector; the station schedule below remains a fictional demo. -->
+        <section class="station-switcher" aria-label="Choose live radio station">
+          <div class="station-switcher-heading">
+            <div class="station-switcher-icon" aria-hidden="true">♫</div>
+            <div class="station-switcher-info">
+              <strong id="selectedStationName">106.7 Lite FM</strong>
+              <p id="selectedStationGenre">Adult contemporary · New York</p>
+            </div>
           </div>
-
-          <span class="livebadge">LIVE RADIO</span>
-        </div>
-
-        <div class="radio-embed">
-          <iframe
-            title="106.7 Lite FM live radio player from iHeartRadio"
-            allow="autoplay"
-            width="100%"
-            height="200"
-            src="https://www.iheart.com/live/1067-lite-fm-1477/?embed=true"
-            loading="eager">
-          </iframe>
-        </div>
-
-        <p class="streamnote" id="streamNote">
-          Live radio is provided by 106.7 Lite FM through iHeartRadio.
-          This third-party broadcast is separate from the fictional
-          Waveform Radio station and its sample schedule.
-        </p>
+          <div class="station-switcher-field">
+            <label for="stationSelect">Choose a station</label>
+            <select id="stationSelect" name="station">
+              <option value="lite1067">106.7 Lite FM — Adult contemporary</option>
+              <option value="z100">Z100 — Top 40 / pop</option>
+            </select>
+          </div>
+          <div class="radio-embed">
+            <iframe id="stationFrame"
+              title="106.7 Lite FM live radio player from iHeartRadio"
+              allow="autoplay" width="100%" height="200"
+              src="https://www.iheart.com/live/1067-lite-fm-1477/?embed=true"
+              loading="eager"></iframe>
+          </div>
+          <p class="station-status" id="streamStatus" role="status" aria-live="polite">Press Play in the embedded player to listen.</p>
+          <a id="openStation" class="station-link" href="https://www.iheart.com/live/1067-lite-fm-1477/" target="_blank" rel="noopener noreferrer">Open 106.7 Lite FM on iHeart</a>
+          <p class="streamnote" id="streamNote">This third-party broadcast is separate from the fictional Waveform Radio station and its sample schedule.</p>
+        </section>
       </div>
 
       <div class="heroart" aria-hidden="true">
@@ -188,5 +189,6 @@
 
   <script src="/app.js"></script>
   <script src="/theme.js" defer></script>
+  <script src="/station-player.js" defer></script>
 </body>
 </html>
