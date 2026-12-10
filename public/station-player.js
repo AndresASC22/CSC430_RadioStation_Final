@@ -35,7 +35,12 @@
     const station = stations[id] || stations.lite1067;
     const nextId = Object.hasOwn(stations, id) ? id : 'lite1067';
     const theme = getTheme();
-    if (!force && activeStation === nextId && activeTheme === theme) return;
+
+    // Only reload the player when the radio station changes.
+    if (activeStation === nextId && !force) {
+      activeTheme = theme;
+      return;
+    }
 
     const changedStation = activeStation !== null && activeStation !== nextId;
     activeStation = nextId;
@@ -65,13 +70,6 @@
     if (saved && Object.hasOwn(stations, saved)) initial = saved;
   } catch { /* storage blocked */ }
   render(initial);
-
-  // The previously added theme.js sets data-theme on the root HTML element.
-  // Keep the iHeart embed styled to match it, even if changed after load.
-  const observer = new MutationObserver(() => {
-    if (activeTheme !== getTheme()) render(activeStation);
-  });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // Follow OS theme when the site uses automatic mode without theme.js.
   if (!document.documentElement.hasAttribute('data-theme')) {
